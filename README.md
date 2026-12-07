@@ -1,6 +1,6 @@
 # Lupira Tasks API
 
-A self-hosted, event-sourced backend for shared task and shopping lists. One .NET 10 service is the
+A self-hosted, event-sourced backend for shared task and shopping lists. One .NET 11 service is the
 single source of truth in PostgreSQL and exposes the same data over four surfaces — a fine-grained
 REST API for apps, a Model Context Protocol (MCP) endpoint for AI agents, account-less public share
 links, and the internal [`/dav-backend` seam](docs/dav-backend-contract.md) the LupiraDavApi gateway
@@ -63,7 +63,7 @@ does (how that token is obtained is an identity-provider concern, not part of th
 
 | Component | Version |
 | --- | --- |
-| .NET | 10 (`net10.0`) |
+| .NET | 11 (`net11.0`) |
 | Marten (event store / Postgres) | 9.8.2 |
 | Ical.Net (VTODO) | 5.2.2 |
 | Microsoft.AspNetCore.OpenApi | 10.0.9 |
@@ -91,7 +91,7 @@ Two projects in one solution (`LupiraTasksApi.slnx`), split so ASP.NET cannot le
 
 ## Run locally
 
-Prerequisites: the **.NET 10 SDK** and a **PostgreSQL** instance (Docker is easiest).
+Prerequisites: the **.NET 11 SDK** and a **PostgreSQL** instance (Docker is easiest).
 
 ```bash
 # 1. Start Postgres
@@ -161,7 +161,7 @@ dotnet run --project src/LupiraTasksApi -- --apply-schema
 
 ## Deploy
 
-The included [Dockerfile](Dockerfile) is a multi-stage build on the official .NET 10 images,
+The included [Dockerfile](Dockerfile) is a multi-stage build on the official .NET 11 images,
 exposing port `8080`. Build and run:
 
 ```bash

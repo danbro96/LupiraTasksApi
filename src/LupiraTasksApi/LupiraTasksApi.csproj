@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Flow the `///` summaries into the OpenAPI document (host AND Core — the DTOs live in Core). -->
@@ -27,23 +27,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.12">
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
 
-    <PackageReference Include="Marten" Version="9.40.0" />
+    <PackageReference Include="Marten" Version="9.64.0" />
 
-    <PackageReference Include="Lupira.Auth.Jwt" Version="0.1.0" />
-    <PackageReference Include="Lupira.Contracts.Dav" Version="1.0.0" />
-    <PackageReference Include="Lupira.Hosting.Defaults" Version="0.1.0" />
-    <PackageReference Include="Lupira.Hosting.Health" Version="0.1.0" />
-    <PackageReference Include="Lupira.Hosting.LanEdge" Version="1.1.0" />
-    <PackageReference Include="Lupira.Hosting.Observability" Version="0.1.1" />
-    <PackageReference Include="Lupira.Hosting.OpenApi" Version="0.1.0" />
-    <PackageReference Include="Lupira.Hosting.Problems" Version="0.1.0" />
-    <PackageReference Include="Lupira.Mcp" Version="0.1.0" />
+    <PackageReference Include="Lupira.Auth.Jwt" Version="0.3.0" />
+    <PackageReference Include="Lupira.Contracts.Dav" Version="2.0.0" />
+    <PackageReference Include="Lupira.Hosting.Defaults" Version="0.2.0" />
+    <PackageReference Include="Lupira.Hosting.Health" Version="0.2.0" />
+    <PackageReference Include="Lupira.Hosting.LanEdge" Version="2.0.0" />
+    <PackageReference Include="Lupira.Hosting.Observability" Version="0.2.0" />
+    <PackageReference Include="Lupira.Hosting.OpenApi" Version="0.2.0" />
+    <PackageReference Include="Lupira.Hosting.Problems" Version="0.4.0" />
+    <PackageReference Include="Lupira.Mcp" Version="0.3.0" />
 
     <!-- DAV Basic auth binds against the Authentik LDAP outpost (DAVx5 can't use OIDC JWT). -->
 

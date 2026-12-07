@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Flow the `///` summaries into the OpenAPI document (host AND Core — the DTOs live in Core). -->
@@ -12,16 +12,16 @@
   <ItemGroup>
     <!-- The bounded context: Domain (event-sourced aggregates), Application (services),
          Data (Marten config + idempotency). No ASP.NET dependency — that lives in the host. -->
-    <PackageReference Include="Lupira.Identity.Marten" Version="0.1.0" />
-    <PackageReference Include="Lupira.Marten.Idempotency" Version="0.1.0" />
-    <PackageReference Include="Lupira.Postgres.Health" Version="0.1.0" />
-    <PackageReference Include="Lupira.Results" Version="1.0.0" />
-    <PackageReference Include="Lupira.Sync" Version="0.2.0" />
-    <PackageReference Include="Lupira.Sync.Marten" Version="0.1.0" />
-    <PackageReference Include="Marten" Version="9.40.0" />
+    <PackageReference Include="Lupira.Identity.Marten" Version="0.2.0" />
+    <PackageReference Include="Lupira.Marten.Idempotency" Version="0.2.0" />
+    <PackageReference Include="Lupira.Postgres.Health" Version="0.2.0" />
+    <PackageReference Include="Lupira.Results" Version="2.0.0" />
+    <PackageReference Include="Lupira.Sync" Version="0.3.0" />
+    <PackageReference Include="Lupira.Sync.Marten" Version="0.2.0" />
+    <PackageReference Include="Marten" Version="9.64.0" />
     <!-- VTODO (de)serialization for the CalDAV surface (DAVx5). Same lib/version LupiraCalApi uses. -->
-    <PackageReference Include="Ical.Net" Version="5.2.2" />
-    <PackageReference Include="NodaTime" Version="3.3.4" />
+    <PackageReference Include="Ical.Net" Version="5.2.4" />
+    <PackageReference Include="NodaTime" Version="3.3.7" />
   </ItemGroup>
 
   <ItemGroup>
