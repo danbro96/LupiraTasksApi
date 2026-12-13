@@ -370,8 +370,9 @@ offline replay needs.
 
 **In scope:** lists (create/rename/recolor/archive/restore/delete), items (add/edit/move/complete/
 reopen/delete, nested via `ParentItemId`), tag definitions, membership and roles, share links, DAV
-sync, the user-profile cache, idempotency, and per-field LWW conflict resolution.
+sync, live list streams (server-sent events that tell a member or share-link guest to refetch), the
+user-profile cache, idempotency, and per-field LWW conflict resolution.
 
 **Out of scope:** authentication itself (delegated to the OIDC provider), notifications/webhooks, a
-separate audit log (the event streams are the history), real-time collaboration (eventual consistency,
-no operational transform), and recurring tasks.
+separate audit log (the event streams are the history), real-time co-editing (the list stream only
+signals changes; edits converge by LWW, no operational transform), and recurring tasks.
