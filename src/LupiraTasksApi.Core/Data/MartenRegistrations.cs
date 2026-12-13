@@ -88,8 +88,8 @@ public static class MartenRegistrations
         opts.Events.MapEventType<ItemMoved>("item_moved");
         opts.Events.MapEventType<ItemMetadataSet>("item_metadata_set");
         opts.Events.MapEventType<ItemDeleted>("item_deleted");
-        opts.Events.MapEventType<ItemVtodoPut>("item_vtodo_put");
-        opts.Events.MapEventTypeWithSchemaVersion<ItemVtodoPutV2>("item_vtodo_put", 2);
+        opts.Events.MapEventType<ItemImported>("item_vtodo_put");
+        opts.Events.MapEventTypeWithSchemaVersion<ItemImportedV2>("item_vtodo_put", 2);
 
         opts.Events.MapEventType<ListCreated>("list_created");
         opts.Events.MapEventType<ListRenamed>("list_renamed");
@@ -110,6 +110,6 @@ public static class MartenRegistrations
         opts.Events.MapEventType<ShareLinkRevoked>("share_link_revoked");
 
         opts.Events.Upcast<ItemDueDateSet, ItemDueDateSetV2>("item_due_date_set", EventUpcasts.DueDateSet);
-        opts.Events.Upcast<ItemVtodoPut, ItemVtodoPutV2>("item_vtodo_put", EventUpcasts.VtodoPut);
+        opts.Events.Upcast<ItemImported, ItemImportedV2>("item_vtodo_put", EventUpcasts.Imported);
     }
 }

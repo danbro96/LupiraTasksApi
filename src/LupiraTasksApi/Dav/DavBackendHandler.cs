@@ -74,7 +74,7 @@ public sealed class DavBackendHandler(IQuerySession session, TaskDavService dav,
             {
                 Uid = i.Uid,
                 Etag = TaskDavService.Etag(i),
-                Content = body.IncludeContent ? VtodoMapper.ToVtodo(i, list!.Tags, i.SourceVtodo, AssigneeEmail(i, assignees)) : null,
+                Content = body.IncludeContent ? VtodoMapper.ToVtodo(i, list!.Tags, i.ImportSource, AssigneeEmail(i, assignees)) : null,
             })],
         });
     }
@@ -93,7 +93,7 @@ public sealed class DavBackendHandler(IQuerySession session, TaskDavService dav,
             : null;
         ctx.Response.Headers.ETag = $"\"{TaskDavService.Etag(item)}\"";
         return TypedResults.Text(
-            VtodoMapper.ToVtodo(item, list!.Tags, item.SourceVtodo, AssigneeEmail(item, assignees)),
+            VtodoMapper.ToVtodo(item, list!.Tags, item.ImportSource, AssigneeEmail(item, assignees)),
             "text/calendar; charset=utf-8");
     }
 

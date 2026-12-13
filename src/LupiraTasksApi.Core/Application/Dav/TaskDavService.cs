@@ -92,7 +92,7 @@ public sealed class TaskDavService
         {
             var newId = Guid.CreateVersion7();
             var sortOrder = NewSortOrder(commandId);
-            var created = new ItemVtodoPutV2(
+            var created = new ItemImportedV2(
                 newId, listId, uid, f.Title, f.Notes, f.DueOn, f.DueAt, f.Status, f.CompletedAt,
                 tagIds, sortOrder, rawVtodo, occurredAt, commandId, f.Priority);
             _session.Events.StartStream<Item>(newId, created);
@@ -103,7 +103,7 @@ public sealed class TaskDavService
         }
 
         var stream = await _session.Events.FetchForWriting<Item>(existing.Id, ct);
-        stream.AppendOne(new ItemVtodoPutV2(
+        stream.AppendOne(new ItemImportedV2(
             existing.Id, listId, uid, f.Title, f.Notes, f.DueOn, f.DueAt, f.Status, f.CompletedAt,
             tagIds, existing.SortOrder, rawVtodo, occurredAt, commandId, f.Priority));
         await _session.SaveChangesAsync(ct);

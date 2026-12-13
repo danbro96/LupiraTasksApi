@@ -14,10 +14,10 @@ namespace LupiraTasksApi.Core.Ical;
 /// Maps <see cref="Item"/> ↔ iCalendar VTODO (RFC 5545) via Ical.Net, for the CalDAV surface.
 ///
 /// GET <b>regenerates</b> the VTODO from the live snapshot rather than echoing a stored blob: the
-/// REST/MCP surfaces edit fields with granular events that never touch <c>SourceVtodo</c>, so a
+/// REST/MCP surfaces edit fields with granular events that never touch <c>ImportSource</c>, so a
 /// stored blob would go stale. To stay lossless, the modeled properties are written from the
 /// snapshot and every <em>unmodeled</em> top-level property from the last DAV PUT
-/// (<see cref="Item.SourceVtodo"/>) is spliced back in. (VALARM sub-components are stored in the
+/// (<see cref="Item.ImportSource"/>) is spliced back in. (VALARM sub-components are stored in the
 /// raw blob but not re-emitted in v1 — a known, documented gap.)
 /// </summary>
 public static class VtodoMapper

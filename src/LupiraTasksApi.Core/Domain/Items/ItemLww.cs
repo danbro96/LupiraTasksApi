@@ -43,13 +43,13 @@ public static class ItemLww
     }
 
     /// <summary>
-    /// A whole-VTODO write from CalDAV. Establishes identity on a new stream, then applies each
-    /// modeled field through its existing per-field guard, so a DAV PUT interleaves with granular
-    /// REST/MCP edits under one LWW rule. The raw blob is stored under its own guard for round-trip.
+    /// A whole-item import. Establishes identity on a new stream, then applies each
+    /// modeled field through its existing per-field guard, so an import interleaves with granular
+    /// REST/MCP edits under one LWW rule. The original payload is stored under its own guard for round-trip.
     /// </summary>
-    public static void ApplyVtodoPut(ItemState s, ItemVtodoPutV2 e, string? actor)
+    public static void ApplyImported(ItemState s, ItemImportedV2 e, string? actor)
     {
-        // First event on the stream → a DAV-created item. Seed identity + creation metadata.
+        // First event on the stream → an imported item. Seed identity + creation metadata.
         if (s.CreatedAt == default)
         {
             s.Id = e.ItemId;
@@ -98,25 +98,25 @@ public static class ItemLww
 
         if (Wins(e.OccurredAt, e.CommandId, s.StatusTs, s.StatusCmd))
         {
-            // VTODO is a whole-item write and can't model a status reason; setting the lifecycle clears it.
+            // An import is a whole-item write and can't model a status reason; setting the lifecycle clears it.
             SetStatus(s, e.Status, reason: null, e.OccurredAt, e.CommandId, actor, completedAtOverride: e.CompletedAt);
             Touch(s, e.OccurredAt);
         }
 
-        // CATEGORIES are a full desired set: add the wanted tags and drop the rest, each under its
+        // Imported tags are a full desired set: add the wanted tags and drop the rest, each under its
         // own per-tag guard so it commutes with concurrent granular tag add/remove events.
         ReconcileTags(s, e.Tags, e.OccurredAt, e.CommandId);
 
-        if (Wins(e.OccurredAt, e.CommandId, s.VtodoTs, s.VtodoCmd))
+        if (Wins(e.OccurredAt, e.CommandId, s.ImportTs, s.ImportCmd))
         {
-            s.SourceVtodo = e.SourceVtodo;
+            s.ImportSource = e.ImportSource;
             s.Uid = e.Uid;
-            s.VtodoTs = e.OccurredAt;
-            s.VtodoCmd = e.CommandId;
+            s.ImportTs = e.OccurredAt;
+            s.ImportCmd = e.CommandId;
         }
     }
 
-    /// <summary>Drives the item's tag set toward <paramref name="desired"/> (a VTODO's CATEGORIES),
+    /// <summary>Drives the item's tag set toward <paramref name="desired"/> (an import's full tag set),
     /// adding/removing per-tag only when this op is newer than that tag's last (OccurredAt, CommandId).</summary>
     private static void ReconcileTags(ItemState s, IReadOnlyList<Guid> desired, DateTimeOffset ts, Guid cmd)
     {

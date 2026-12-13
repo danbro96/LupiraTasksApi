@@ -1,14 +1,16 @@
+using System.Text.Json.Serialization;
+
 namespace LupiraTasksApi.Core.Domain.Items.Events;
 
 /// <summary>
-/// A whole-VTODO write from the CalDAV surface (a DAVx5 PUT). Carries the parsed modeled
-/// fields plus the raw VTODO blob (<see cref="SourceVtodo"/>) for lossless round-trip of
+/// A whole-item write imported from an external task client. Carries the parsed modeled
+/// fields plus the client's original payload (<see cref="ImportSource"/>) for lossless round-trip of
 /// properties this model doesn't represent. Competes per-field through the same per-field LWW
-/// guards as the granular REST/MCP events, keyed on (OccurredAt, CommandId) — so a DAV PUT and
+/// guards as the granular REST/MCP events, keyed on (OccurredAt, CommandId) — so an import and
 /// a concurrent REST edit converge field-by-field. When it is the first event on a stream it
-/// also establishes ListId / Uid / CreatedAt (DAV-created item).
+/// also establishes ListId / Uid / CreatedAt (imported item).
 /// </summary>
-public sealed record ItemVtodoPutV2(
+public sealed record ItemImportedV2(
     Guid ItemId,
     Guid ListId,
     string Uid,
@@ -20,7 +22,7 @@ public sealed record ItemVtodoPutV2(
     DateTimeOffset? CompletedAt,
     IReadOnlyList<Guid> Tags,
     string SortOrder,
-    string SourceVtodo,
+    [property: JsonPropertyName("SourceVtodo")] string ImportSource,
     DateTimeOffset OccurredAt,
     Guid CommandId,
     int Priority);

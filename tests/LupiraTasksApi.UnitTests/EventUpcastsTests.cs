@@ -22,15 +22,15 @@ public class EventUpcastsTests
     }
 
     [Fact]
-    public void Vtodo_put_v1_keeps_every_field_and_reads_its_due_as_timed()
+    public void Imported_v1_keeps_every_field_and_reads_its_due_as_timed()
     {
         var tags = new[] { Guid.NewGuid() };
-        var v1 = new ItemVtodoPut(ItemId, ListId, "uid", "Title", "Notes", Due, ItemStatus.Done, At, tags, "a0", "RAW", At, Cmd, Priority: 3);
+        var v1 = new ItemImported(ItemId, ListId, "uid", "Title", "Notes", Due, ItemStatus.Done, At, tags, "a0", "RAW", At, Cmd, Priority: 3);
 
-        var v2 = EventUpcasts.VtodoPut(v1);
+        var v2 = EventUpcasts.Imported(v1);
 
         Assert.Equal(
-            new ItemVtodoPutV2(ItemId, ListId, "uid", "Title", "Notes", DueOn: null, Due, ItemStatus.Done, At, tags, "a0", "RAW", At, Cmd, Priority: 3),
+            new ItemImportedV2(ItemId, ListId, "uid", "Title", "Notes", DueOn: null, Due, ItemStatus.Done, At, tags, "a0", "RAW", At, Cmd, Priority: 3),
             v2);
     }
 }

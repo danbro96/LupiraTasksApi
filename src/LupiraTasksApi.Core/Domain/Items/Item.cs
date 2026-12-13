@@ -61,7 +61,7 @@ public sealed class Item
 
     public string Uid => State.Uid;
 
-    public string? SourceVtodo => State.SourceVtodo;
+    public string? ImportSource => State.ImportSource;
 
     public string? CreatedBy => State.CreatedBy;
 
@@ -103,5 +103,5 @@ public sealed class Item
 
     public void Apply(IEvent<ItemDeleted> e) => ItemLww.ApplyDeleted(State, e.Data);
 
-    public void Apply(IEvent<ItemVtodoPutV2> e) => ItemLww.ApplyVtodoPut(State, e.Data, EventActor.Of(e));
+    public void Apply(IEvent<ItemImportedV2> e) => ItemLww.ApplyImported(State, e.Data, EventActor.Of(e));
 }

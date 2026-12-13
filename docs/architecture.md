@@ -85,7 +85,7 @@ classDiagram
         +List~Guid~ Tags
         +string SortOrder
         +string Uid
-        +string SourceVtodo
+        +string ImportSource
         +bool Deleted
     }
 
@@ -127,11 +127,11 @@ classDiagram
     Item "0..*" --> "0..1" Principal : assignee
 ```
 
-> Nullable fields (`Color`, `Notes`, `AssignedToPrincipalId`, `DueOn`, `DueAt`, `Quantity`, `Unit`, `SourceVtodo`,
+> Nullable fields (`Color`, `Notes`, `AssignedToPrincipalId`, `DueOn`, `DueAt`, `Quantity`, `Unit`, `ImportSource`,
 > `ParentItemId`, `ExpiresAt`, `AddedBy`, `DisplayName`) are shown without the `?` for diagram
 > compatibility; see the source for exact nullability. `Completed` is derived (`Status == Done`), not a
 > stored field. A due is a whole day (`DueOn`) or an instant (`DueAt`), never both. `Item` also carries per-field LWW guards (`(OccurredAt, CommandId)` for name, notes,
-> assignee, due, quantity, priority, status, move, and the raw VTODO blob, plus a per-tag guard map) —
+> assignee, due, quantity, priority, status, move, and the import source, plus a per-tag guard map) —
 > the one status guard covers the whole lifecycle (complete/reopen/status-change). These live on
 > [`ItemState`](../src/LupiraTasksApi.Core/Domain/Items/ItemState.cs), not on the wire DTO.
 
@@ -266,10 +266,10 @@ The LAN-only `/dav-backend` seam (consumed by the LupiraDavApi gateway — see [
   properties (`UID`, `SUMMARY`, `DESCRIPTION`, `DUE` (`VALUE=DATE` for a date-only due), `STATUS`/`PERCENT-COMPLETE`/`COMPLETED`,
   `CATEGORIES`, `PRIORITY`, timestamps, and `X-LUPIRA-*` for assignee/quantity/unit) are written from
   the snapshot; every **unmodeled** top-level property from the last PUT (`RRULE`, custom `X-*`, …) is
-  spliced back in from `Item.SourceVtodo` so it survives the round-trip.
-- **PUT** parses the modeled fields and emits an `ItemVtodoPut` event, which competes per-field against
+  spliced back in from `Item.ImportSource` so it survives the round-trip.
+- **PUT** parses the modeled fields and emits an `ItemImported` event, which competes per-field against
   the granular REST/MCP events through the same LWW guards. The raw payload is stored in
-  `Item.SourceVtodo` for lossless re-emission.
+  `Item.ImportSource` for lossless re-emission.
 - **Concurrency** uses the `If-Match` ETag, which is the item's stream `Version`; a mismatch is
   an `OpStatus.Conflict` → 412.
 - `CATEGORIES` map to the list's `TagDef` labels (case-insensitive); unknown labels are ignored, so a
@@ -303,6 +303,11 @@ opts.Events.Upcast<ItemAdded, ItemAddedV2>(old =>
 
 `item_due_date_set` and `item_vtodo_put` are at schema version 2 (`DueOn` added); their v1 rows upcast with
 `DueOn = null` in [`EventUpcasts`](../src/LupiraTasksApi.Core/Data/EventUpcasts.cs).
+
+A stored JSON property name is part of the same contract: a renamed property keeps its stored name with
+`[JsonPropertyName]`. `ItemImported`/`ItemImportedV2` (alias `item_vtodo_put`) store `ImportSource` as
+`SourceVtodo`; the inline `ItemState` snapshot stores `ImportSource`/`ImportTs`/`ImportCmd` as
+`SourceVtodo`/`VtodoTs`/`VtodoCmd`, so history and existing snapshots read without a rebuild.
 
 Events carry no derived/denormalized values (rollups, hashes) — those are computed in the projection,
 so a formula fix heals on rebuild. Enums serialize by name (`JsonStringEnumConverter`), so appending

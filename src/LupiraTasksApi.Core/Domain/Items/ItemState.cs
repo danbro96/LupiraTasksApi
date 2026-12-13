@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace LupiraTasksApi.Core.Domain.Items;
 
 /// <summary>
@@ -64,11 +66,12 @@ public sealed class ItemState
     public string Uid { get; set; } = string.Empty;
 
     /// <summary>
-    /// The raw VTODO blob from the last CalDAV PUT, kept so properties this model doesn't
-    /// represent (PRIORITY, RRULE, X-*, …) survive a phone→server→phone round-trip. Null for
-    /// items never written over DAV.
+    /// The client's original payload from the last import, kept so properties this model doesn't
+    /// represent (recurrence, custom extensions, …) survive a phone→server→phone round-trip. Null for
+    /// items never imported.
     /// </summary>
-    public string? SourceVtodo { get; set; }
+    [JsonPropertyName("SourceVtodo")]
+    public string? ImportSource { get; set; }
 
     public string? CreatedBy { get; set; }
 
@@ -111,7 +114,7 @@ public sealed class ItemState
 
     public Guid PriorityCmd { get; set; }
 
-    /// <summary>The one lifecycle guard, shared by complete/reopen/status-change/VTODO so they resolve as a single field.</summary>
+    /// <summary>The one lifecycle guard, shared by complete/reopen/status-change/import so they resolve as a single field.</summary>
     public DateTimeOffset StatusTs { get; set; }
 
     public Guid StatusCmd { get; set; }
@@ -120,10 +123,12 @@ public sealed class ItemState
 
     public Guid MoveCmd { get; set; }
 
-    /// <summary>Guard for the raw <see cref="SourceVtodo"/> blob written by a CalDAV PUT.</summary>
-    public DateTimeOffset VtodoTs { get; set; }
+    /// <summary>Guard for the <see cref="ImportSource"/> payload written by an import.</summary>
+    [JsonPropertyName("VtodoTs")]
+    public DateTimeOffset ImportTs { get; set; }
 
-    public Guid VtodoCmd { get; set; }
+    [JsonPropertyName("VtodoCmd")]
+    public Guid ImportCmd { get; set; }
 
     /// <summary>Guard for the whole-field <see cref="Metadata"/> JSON.</summary>
     public DateTimeOffset MetadataTs { get; set; }
