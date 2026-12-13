@@ -58,7 +58,10 @@ public sealed class TaskTools
     /// <summary>A cross-API link as the agent sees it — the edge tuple needed to read or unlink it.</summary>
     public sealed record RelationSummary(Guid Id, string ToKind, string ToRef, string RelationType, JsonObject? Metadata);
 
-    [McpServerTool(Name = "list_my_lists")]
+    /// <summary>The edge tuple <c>unlink_task</c> removed.</summary>
+    public sealed record RemovedTaskLink(Guid TaskId, string ToKind, string ToRef, string RelationType);
+
+    [McpServerTool(Name = "list_my_lists", UseStructuredContent = true)]
     [Description("List the to-do / shopping lists the current user is a member of, with their role on each.")]
     public async Task<IReadOnlyList<ListSummary>> ListMyLists(
         [Description("Include archived lists as well (default false).")] bool includeArchived = false,
@@ -71,7 +74,7 @@ public sealed class TaskTools
         return lists.Select(l => Summarize(caller, l)).ToList();
     }
 
-    [McpServerTool(Name = "create_list")]
+    [McpServerTool(Name = "create_list", UseStructuredContent = true)]
     [Description("Create a new list owned by the current user.")]
     public async Task<ListSummary> CreateList(
         [Description("Display name of the list.")] string name,
@@ -84,7 +87,7 @@ public sealed class TaskTools
         return Summarize(caller, created);
     }
 
-    [McpServerTool(Name = "search_tasks")]
+    [McpServerTool(Name = "search_tasks", UseStructuredContent = true)]
     [Description("Find tasks across the user's lists. Optionally scope to one list, or filter by a title substring, " +
         "completion state, assignee, lifecycle status (e.g. Blocked/Waiting to see what's stuck), or position in the " +
         "task tree. Every result carries its parentTaskId, so a whole nested list can be reconstructed from one call.")]
@@ -130,7 +133,7 @@ public sealed class TaskTools
         return results;
     }
 
-    [McpServerTool(Name = "add_task")]
+    [McpServerTool(Name = "add_task", UseStructuredContent = true)]
     [Description("Add a task to a list, optionally as a subtask of another task in the same list. Appended after the " +
         "existing tasks at its level. The current user must be an editor or owner of the list.")]
     public async Task<TaskSummary> AddTask(
@@ -167,7 +170,7 @@ public sealed class TaskTools
         return await ToTaskSummaryAsync(caller, listId, item, ct);
     }
 
-    [McpServerTool(Name = "add_tasks_batch")]
+    [McpServerTool(Name = "add_tasks_batch", UseStructuredContent = true)]
     [Description("Add many tasks to one list in a single call, nested to any depth through each task's `subtasks` — " +
         "the shape the app's list export/import round-trips, so a whole structured list (a recipe's dishes and their " +
         "ingredients, a project's phases and steps) can be built in one go. Tasks are appended after the list's " +
@@ -199,7 +202,7 @@ public sealed class TaskTools
         return created;
     }
 
-    [McpServerTool(Name = "move_task")]
+    [McpServerTool(Name = "move_task", UseStructuredContent = true)]
     [Description("Reparent and/or reorder a task within its list. Pass parentTaskId to make it a subtask of that " +
         "task, or omit it to promote the task to the top level. For the position: afterTaskId puts it directly after " +
         "that sibling, atStart puts it first, and passing neither appends it after its siblings.")]
@@ -238,21 +241,21 @@ public sealed class TaskTools
         return await ToTaskSummaryAsync(caller, listId, item, ct);
     }
 
-    [McpServerTool(Name = "complete_task")]
+    [McpServerTool(Name = "complete_task", UseStructuredContent = true)]
     [Description("Mark a task complete.")]
     public Task<TaskSummary> CompleteTask(
         [Description("The task id.")] Guid taskId, CancellationToken ct = default) =>
         MutateAsync(taskId, (caller, listId) =>
             _items.CompleteAsync(caller, Guid.CreateVersion7(), listId, taskId, DateTimeOffset.UtcNow, ct), ct);
 
-    [McpServerTool(Name = "reopen_task")]
+    [McpServerTool(Name = "reopen_task", UseStructuredContent = true)]
     [Description("Reopen a previously completed task.")]
     public Task<TaskSummary> ReopenTask(
         [Description("The task id.")] Guid taskId, CancellationToken ct = default) =>
         MutateAsync(taskId, (caller, listId) =>
             _items.ReopenAsync(caller, Guid.CreateVersion7(), listId, taskId, DateTimeOffset.UtcNow, ct), ct);
 
-    [McpServerTool(Name = "set_task_status")]
+    [McpServerTool(Name = "set_task_status", UseStructuredContent = true)]
     [Description("Set a task's lifecycle status with an optional reason. Use Blocked/Waiting (with a reason) to record " +
         "stuck work, InProgress while working it, Cancelled to close without doing. Done is equivalent to completing it.")]
     public Task<TaskSummary> SetTaskStatus(
@@ -263,7 +266,7 @@ public sealed class TaskTools
         MutateAsync(taskId, (caller, listId) =>
             _items.SetStatusAsync(caller, Guid.CreateVersion7(), listId, taskId, status, reason, DateTimeOffset.UtcNow, ct), ct);
 
-    [McpServerTool(Name = "set_task_metadata")]
+    [McpServerTool(Name = "set_task_metadata", UseStructuredContent = true)]
     [Description("Set a task's free-form JSON metadata for agent bookkeeping (e.g. source-alert id, check count, " +
         "last-result summary). Server-side only — never shown to share-link viewers or in CalDAV. Pass null/empty to clear.")]
     public Task<TaskSummary> SetTaskMetadata(
@@ -276,7 +279,7 @@ public sealed class TaskTools
             _items.SetMetadataAsync(caller, Guid.CreateVersion7(), listId, taskId, metadata, DateTimeOffset.UtcNow, ct), ct);
     }
 
-    [McpServerTool(Name = "update_task")]
+    [McpServerTool(Name = "update_task", UseStructuredContent = true)]
     [Description("Update a task's fields. Only the arguments you pass are changed; omitted arguments are left as-is.")]
     public async Task<TaskSummary> UpdateTask(
         [Description("The task id.")] Guid taskId,
@@ -314,7 +317,7 @@ public sealed class TaskTools
         return await ToTaskSummaryAsync(caller, listId, item, ct);
     }
 
-    [McpServerTool(Name = "link_task")]
+    [McpServerTool(Name = "link_task", UseStructuredContent = true)]
     [Description("Link a task to a cal-api Prompt heartbeat (toKind 'cal-item') or an external ref such as a GitHub " +
         "issue/PR, a health incident, or a release page (toKind 'url'). Use relationType 'monitors' for the checking " +
         "heartbeat of a standing monitor; others: 'spawned-by', 'produced', 'blocked-by', 'relates-to'. Idempotent.")]
@@ -340,7 +343,7 @@ public sealed class TaskTools
         return new RelationSummary(rel.Id, rel.ToKind, rel.ToRef, rel.RelationType, rel.Metadata);
     }
 
-    [McpServerTool(Name = "list_task_relations")]
+    [McpServerTool(Name = "list_task_relations", UseStructuredContent = true)]
     [Description("List a task's cross-API links (its cal-api heartbeat Prompt and any external refs).")]
     public async Task<IReadOnlyList<RelationSummary>> ListTaskRelations(
         [Description("The task id.")] Guid taskId, CancellationToken ct = default)
@@ -352,9 +355,9 @@ public sealed class TaskTools
         return rels.Select(r => new RelationSummary(r.Id, r.ToKind, r.ToRef, r.RelationType, r.Metadata)).ToList();
     }
 
-    [McpServerTool(Name = "unlink_task")]
+    [McpServerTool(Name = "unlink_task", UseStructuredContent = true)]
     [Description("Remove a task link identified by its edge tuple (toKind, toRef, relationType). Idempotent.")]
-    public async Task<object> UnlinkTask(
+    public async Task<RemovedTaskLink> UnlinkTask(
         [Description("The task id.")] Guid taskId,
         [Description("The link's toKind (e.g. 'cal-item' or 'url').")] string toKind,
         [Description("The link's toRef.")] string toRef,
@@ -367,10 +370,10 @@ public sealed class TaskTools
         var result = await _relations.UnlinkAsync(caller, listId, taskId, toKind, toRef, relationType, ct);
         if (result.Status != OpStatus.Ok)
             throw new McpException(result.Error ?? "Not found, or you don't have access to it.");
-        return new { unlinked = true, taskId, toKind, toRef, relationType };
+        return new RemovedTaskLink(taskId, toKind, toRef, relationType);
     }
 
-    [McpServerTool(Name = "share_list")]
+    [McpServerTool(Name = "share_list", UseStructuredContent = true)]
     [Description("Share a list with another family member by email (defaults to editor access).")]
     public async Task<ListSummary> ShareList(
         [Description("The list to share.")] Guid listId,
@@ -388,7 +391,10 @@ public sealed class TaskTools
     public sealed record ShareLinkSummary(
         Guid ShareId, string Token, string Url, ShareAccess Access, string Label, DateTimeOffset? ExpiresAt, bool Revoked);
 
-    [McpServerTool(Name = "create_share_link")]
+    /// <summary>The share link <c>revoke_share_link</c> revoked.</summary>
+    public sealed record RevokedShareLink(Guid ListId, Guid ShareId);
+
+    [McpServerTool(Name = "create_share_link", UseStructuredContent = true)]
     [Description("Create a public share link for a list (no account needed to open it). Read = view only; ReadWrite = full item editing. Owner only.")]
     public async Task<ShareLinkSummary> CreateShareLink(
         [Description("The list to share.")] Guid listId,
@@ -403,7 +409,7 @@ public sealed class TaskTools
         return ToShareSummary((await _shares.CreateAsync(caller, Guid.CreateVersion7(), listId, request, ct)).Require());
     }
 
-    [McpServerTool(Name = "list_share_links")]
+    [McpServerTool(Name = "list_share_links", UseStructuredContent = true)]
     [Description("List the active public share links for a list (owner only).")]
     public async Task<IReadOnlyList<ShareLinkSummary>> ListShareLinks(
         [Description("The list.")] Guid listId, CancellationToken ct = default)
@@ -413,9 +419,9 @@ public sealed class TaskTools
         return result.Select(ToShareSummary).ToList();
     }
 
-    [McpServerTool(Name = "revoke_share_link")]
+    [McpServerTool(Name = "revoke_share_link", UseStructuredContent = true)]
     [Description("Revoke a public share link by its id (owner only). The link stops working immediately.")]
-    public async Task<object> RevokeShareLink(
+    public async Task<RevokedShareLink> RevokeShareLink(
         [Description("The list.")] Guid listId,
         [Description("The share id (from create_share_link / list_share_links).")] Guid shareId,
         CancellationToken ct = default)
@@ -424,7 +430,7 @@ public sealed class TaskTools
         var result = await _shares.RevokeAsync(caller, Guid.CreateVersion7(), listId, shareId, ct);
         if (result.Status != OpStatus.Ok)
             throw new McpException(result.Error ?? "Not found, or you don't have access to it.");
-        return new { revoked = true, shareId };
+        return new RevokedShareLink(listId, shareId);
     }
 
     private async Task<Caller> CallerAsync(CancellationToken ct) =>
