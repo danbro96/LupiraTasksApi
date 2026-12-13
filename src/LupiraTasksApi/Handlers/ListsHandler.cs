@@ -3,6 +3,7 @@ using Lupira.Results;
 using LupiraTasksApi.Auth;
 using LupiraTasksApi.Core.Application.Lists;
 using LupiraTasksApi.Core.Dtos.Lists;
+using LupiraTasksApi.Core.Dtos.Lists.Events;
 using LupiraTasksApi.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -19,11 +20,13 @@ public sealed class ListsHandler
 {
     private readonly CallerFactory _callers;
     private readonly ListService _lists;
+    private readonly ListStreamService _streams;
 
-    public ListsHandler(CallerFactory callers, ListService lists)
+    public ListsHandler(CallerFactory callers, ListService lists, ListStreamService streams)
     {
         _callers = callers;
         _lists = lists;
+        _streams = streams;
     }
 
     public async Task<Results<Ok<IReadOnlyList<ListDto>>, UnauthorizedHttpResult>> ListAsync(
@@ -52,6 +55,17 @@ public sealed class ListsHandler
         var caller = await _callers.MemberAsync(ct);
         if (caller is null) return TypedResults.Unauthorized();
         return OpResultMap.OkNotFound(await _lists.GetAsync(caller, listId, ct));
+    }
+
+    public async Task<Results<ServerSentEventsResult<ListStreamEvent>, NotFound, UnauthorizedHttpResult>> StreamEventsAsync(
+        Guid listId,
+        CancellationToken ct)
+    {
+        var caller = await _callers.MemberAsync(ct);
+        if (caller is null) return TypedResults.Unauthorized();
+        return await _streams.StreamForMemberAsync(caller, listId, ct) is { } events
+            ? TypedResults.ServerSentEvents(ListStreamFrames.Of(events))
+            : TypedResults.NotFound();
     }
 
     public async Task<Results<Ok<ListDto>, NotFound, ProblemHttpResult, UnauthorizedHttpResult>> UpdateAsync(

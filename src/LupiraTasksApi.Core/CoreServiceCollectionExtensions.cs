@@ -6,6 +6,7 @@ using LupiraTasksApi.Core.Application.Lists;
 using LupiraTasksApi.Core.Application.Shares;
 using LupiraTasksApi.Core.Application.Sync;
 using LupiraTasksApi.Core.Auth;
+using LupiraTasksApi.Core.Data;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -25,6 +26,9 @@ public static class CoreServiceCollectionExtensions
             .AddLupiraPrincipalDirectory()
             .AddScoped<Idempotency>()
             .AddScoped<ListService>()
+            .AddScoped<ListStreamService>()
+            .AddSingleton<ListChangeHub>()
+            .AddSingleton<ListChangeListener>()
             .AddScoped<ItemService>()
             .AddScoped<RelationService>()
             .AddScoped<SyncService>()

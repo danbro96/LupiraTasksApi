@@ -35,6 +35,15 @@ public static class ListsEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .WithName("GetList");
 
+        group.MapGet("/{listId:guid}/events", (Guid listId, ListsHandler h, CancellationToken ct) =>
+                h.StreamEventsAsync(listId, ct))
+            .WithSummary("Live changes to a list as server-sent events (Viewer+).")
+            .WithDescription("A `changed` frame follows each change to the list, its items or its share links; refetch on it. " +
+                "`accessEnded` is sent and the stream closes when the caller can no longer read the list. `heartbeat` " +
+                "frames keep idle connections open. The stream ends after a fixed lifetime; reconnect.")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithName("StreamListEvents");
+
         group.MapPatch("/{listId:guid}", (HttpContext ctx, Guid listId, UpdateListRequest body, ListsHandler h, CancellationToken ct) =>
                 h.UpdateAsync(ctx, listId, body, ct))
             .WithIdempotencyKey()

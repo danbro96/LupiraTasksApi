@@ -17,10 +17,11 @@ public sealed class TasksApiTestFactory : LupiraApiFactory<Program>
     protected override Task ResetDataAsync() => Store.Advanced.ResetAllData();
 
     // Lift the per-email limiter so a busy serial test run can't trip 429; tests commit serially, so the
-    // sync feeds need no settle lag.
+    // sync feeds need no settle lag; list-stream heartbeats come fast enough to observe.
     protected override void AddSettings(IDictionary<string, string?> settings)
     {
         settings["RateLimit:RequestsPerMinute"] = "100000";
         settings["Sync:SettleLag"] = "00:00:00";
+        settings["ListStream:HeartbeatInterval"] = "00:00:00.300";
     }
 }

@@ -25,6 +25,12 @@ public static class SharedEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .WithName("GetSharedList");
 
+        group.MapGet("/events", (SharedHandler h, CancellationToken ct) => h.StreamEventsAsync(ct))
+            .WithSummary("Live changes to a shared list as server-sent events.")
+            .WithDescription("The same frames as `GET /lists/{listId}/events`; `accessEnded` follows revocation or expiry of the link.")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithName("StreamSharedListEvents");
+
         group.MapPost("/items", (HttpContext ctx, CreateItemRequest body, SharedHandler h, CancellationToken ct) =>
                 h.AddItemAsync(ctx, body, ct))
             .WithIdempotencyKey()

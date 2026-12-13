@@ -3,9 +3,11 @@ using Lupira.Results;
 using LupiraTasksApi.Auth;
 using LupiraTasksApi.Core.Application;
 using LupiraTasksApi.Core.Application.Items;
+using LupiraTasksApi.Core.Application.Lists;
 using LupiraTasksApi.Core.Application.Shares;
 using LupiraTasksApi.Core.Domain;
 using LupiraTasksApi.Core.Dtos.Items;
+using LupiraTasksApi.Core.Dtos.Lists.Events;
 using LupiraTasksApi.Core.Dtos.Shared;
 using LupiraTasksApi.Core.Mappers;
 using LupiraTasksApi.Http;
@@ -25,12 +27,14 @@ public sealed class SharedHandler
     private readonly IHttpContextAccessor _http;
     private readonly ShareService _shares;
     private readonly ItemService _items;
+    private readonly ListStreamService _streams;
 
-    public SharedHandler(IHttpContextAccessor http, ShareService shares, ItemService items)
+    public SharedHandler(IHttpContextAccessor http, ShareService shares, ItemService items, ListStreamService streams)
     {
         _http = http;
         _shares = shares;
         _items = items;
+        _streams = streams;
     }
 
     public async Task<Results<Ok<SharedListResponse>, NotFound, UnauthorizedHttpResult>> GetListAsync(CancellationToken ct)
@@ -38,6 +42,15 @@ public sealed class SharedHandler
         var caller = ShareCaller();
         if (caller is null) return TypedResults.Unauthorized();
         return OpResultMap.OkNotFound(await _shares.GetSharedListAsync(caller, ct));
+    }
+
+    public async Task<Results<ServerSentEventsResult<ListStreamEvent>, NotFound, UnauthorizedHttpResult>> StreamEventsAsync(CancellationToken ct)
+    {
+        var caller = ShareCaller();
+        if (caller is null) return TypedResults.Unauthorized();
+        return await _streams.StreamForShareAsync(caller.Share!, ct) is { } events
+            ? TypedResults.ServerSentEvents(ListStreamFrames.Of(events))
+            : TypedResults.NotFound();
     }
 
     public Task<Results<Ok<SharedItemDto>, NotFound, ProblemHttpResult, UnauthorizedHttpResult>> AddItemAsync(

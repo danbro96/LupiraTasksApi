@@ -11,6 +11,7 @@ using Lupira.Mcp;
 using Lupira.Postgres.Health;
 using LupiraTasksApi.Auth;
 using LupiraTasksApi.Core.Application.Items;
+using LupiraTasksApi.Core.Application.Lists;
 using LupiraTasksApi.Core.Application.Shares;
 using LupiraTasksApi.Core.Application.Sync;
 using LupiraTasksApi.Core.Data;
@@ -50,6 +51,7 @@ builder.Services
             ? AutoCreate.CreateOrUpdate
             : AutoCreate.None;
         opts.UseLupiraTasks();
+        opts.Listeners.Add(sp.GetRequiredService<ListChangeListener>());
         return opts;
     })
     .UseLightweightSessions();
@@ -59,6 +61,7 @@ builder.Services.AddLupiraHealth().AddReadyCheck<DatabaseReadyCheck>("postgres")
 
 builder.Services.Configure<ShareLinkOptions>(builder.Configuration.GetSection(ShareLinkOptions.SectionName));
 builder.Services.Configure<SyncFeedOptions>(builder.Configuration.GetSection(SyncFeedOptions.SectionName));
+builder.Services.Configure<ListStreamOptions>(builder.Configuration.GetSection(ListStreamOptions.SectionName));
 builder.Services.AddOptions<ItemTimeZoneOptions>().BindConfiguration(ItemTimeZoneOptions.SectionName)
     .Validate(o => DateTimeZoneProviders.Tzdb.GetZoneOrNull(o.DefaultTimezone) is not null, "Tasks:DefaultTimezone is not an IANA time zone id.")
     .ValidateOnStart();
@@ -150,9 +153,10 @@ builder.Services.AddRateLimiter(o =>
     var permitsPerMinute = builder.Configuration.GetValue("RateLimit:RequestsPerMinute", 120);
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
     {
-        // Partition per authenticated caller (email = the OIDC subject), falling back to
-        // the remote IP for anonymous requests.
+        // Partition per authenticated caller (email = the OIDC subject, or the share link), falling back to
+        // the remote IP for anonymous requests; share guests all arrive from the BFF's address.
         var key = ctx.User.FindFirst("email")?.Value
+               ?? (ctx.User.FindFirst(ShareTokenAuthHandler.ShareIdClaim)?.Value is { } shareId ? $"share:{shareId}" : null)
                ?? ctx.Connection.RemoteIpAddress?.ToString()
                ?? "anon";
         return RateLimitPartition.GetTokenBucketLimiter(key, _ => new TokenBucketRateLimiterOptions
